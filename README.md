@@ -1,6 +1,104 @@
 # Foundry
 
-An AI agent pipeline framework with a middleware-first architecture, structured memory, and enforced validation contracts.
+> **Experimental** — API and pipeline contracts are subject to change.
+
+**Foundry** is a structured AI agent pipeline framework for VS Code Copilot. It replaces ad-hoc prompting with a reproducible, contract-driven pipeline where every output is validated, every failure is remembered, and every agent knows exactly what it is allowed to do.
+
+---
+
+## Why it matters
+
+Most AI coding workflows have no memory, no validation, and no enforcement. The same mistakes repeat. Outputs drift from requirements. There is no single source of truth.
+
+Foundry solves this with:
+
+- **Contracts** — machine-readable constraints and validation rules that all agents must satisfy
+- **Structured memory** — failures, patterns, decisions, and anti-patterns accumulate across runs and are injected into future generations
+- **Enforced agent roles** — each agent has a fixed scope; no agent can overwrite what it does not own
+- **A self-correcting loop** — failed outputs trigger the Optimizer automatically; the pipeline does not exit until validation passes or max retries are exceeded
+
+---
+
+## How to install
+
+```bash
+git clone https://github.com/your-org/foundry.git
+cd foundry
+copy .framework and .github to the root directory of your project
+```
+
+No runtime dependencies. Foundry operates entirely through VS Code Copilot agent modes.
+
+**Prerequisites:**
+- VS Code with GitHub Copilot Chat (agent mode support required)
+- Copilot Chat agent mode enabled in VS Code settings
+
+---
+
+## Quick start
+
+```
+1. Populate .framework/contracts/constraints.json
+   → Replace all TODO values with your project-specific invariants
+
+2. Define validation rules in .framework/contracts/validation.rules.json
+   → Each rule is evaluated by the Validator agent against every generated output
+
+3. Open VS Code Copilot Chat, switch to the orchestrator agent mode
+
+4. Provide your PRD or feature description
+   → The pipeline runs: Constraint → Generator → Validator → Optimizer (if needed) → Critic → RALPH
+
+5. Accepted output is written; memory files are updated automatically
+```
+
+---
+
+## Pipeline at a glance
+
+```
+PRD
+ │
+ ▼
+Constraint Agent  →  constraints extracted to JSON
+ │
+ ▼
+Generator Agent   →  implementation produced (uses memory)
+ │
+ ▼
+Validator Agent   →  evaluated against validation.rules.json
+ │       │
+ │    FAIL → Optimizer Agent → retry (max 3)
+ │
+PASS
+ │
+ ▼
+Critic + RALPH    →  consistency and safety gates
+ │
+ ▼
+Memory updated    →  failures, patterns, decisions appended
+```
+
+---
+
+## What makes it different
+
+| Capability | Foundry | Plain Copilot prompting |
+|---|---|---|
+| Validated output | Yes — rule-by-rule | No |
+| Failure memory | Yes — append-only log | No |
+| Self-correcting loop | Yes — auto-retry with Optimizer | No |
+| Enforced agent boundaries | Yes — file authority table | No |
+| Contract-driven constraints | Yes — single source of truth | No |
+| No secrets in source | Enforced by RALPH | Not enforced |
+
+---
+
+## Status
+
+**Experimental.** Core pipeline and agent contracts are functional. Contract schema and memory format may change between versions. Not recommended for production use without review.
+
+---
 
 ## Structure
 
