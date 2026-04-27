@@ -1,0 +1,6 @@
+{
+  "$schema": "../templates/schemas/memory.schema.json#/$defs/PatternsFile",
+  "$id": "patterns.json",
+  "description": "Records proven, reusable solution patterns. Generator Agent reads this to reuse effective approaches instead of reinventing them.",
+  "entries": []
+}

@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "contracts.schema.json",
+  "title": "CDD Framework — Contracts Schema",
+  "description": "JSON Schema definitions for .framework/contracts/constraints.json and for individual rule entries in .framework/contracts/validation.rules.json.",
+
+  "$defs": {
+
+    "ConstraintsFile": {
+      "title": "constraints.json",
+      "description": "Canonical system constraints. Single source of truth for all project invariants. All agents and generated code must satisfy these.",
+      "type": "object",
+      "required": ["version", "security"],
+      "additionalProperties": true,
+      "properties": {
+
+        "version": {
+          "type": "string",
+          "description": "Semantic version of this constraints file.",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+          "examples": ["1.0.0"]
+        },
+
+        "access": {
+          "type": "object",
+          "description": "Authentication and authorization requirements for this project.",
+          "additionalProperties": true,
+          "properties": {
+            "authentication_required": {
+              "type": "boolean",
+              "description": "Whether all non-whitelisted endpoints must require authentication."
+            },
+            "public_endpoints_allowed": {
+              "type": "boolean",
+              "description": "Whether any endpoints are accessible without authentication."
+            },
+            "public_endpoint_whitelist": {
+              "type": "array",
+              "description": "Endpoint paths explicitly exempt from authentication. Only consulted when public_endpoints_allowed is true.",
+              "items": { "type": "string" }
+            }
+          }
+        },
+
+        "data": {
+          "type": "object",
+          "description": "Data shape, size, and type constraints for this project. Add domain-specific keys as needed.",
+          "additionalProperties": true,
+          "properties": {
+            "input_validation": {
+              "type": "string",
+              "description": "Strictness level for input validation at system boundaries.",
+              "enum": ["strict", "lenient"]
+            },
+            "output_sanitization": {
+              "type": "boolean",
+              "description": "Whether outputs must be sanitized before being returned to callers."
+            }
+          }
+        },
+
+        "security": {
+          "type": "object",
+          "description": "Universal security baselines. These properties must not be weakened or removed.",
+          "required": ["secrets_in_env_only", "no_hardcoded_credentials", "sql_parameterization_required"],
+          "properties": {
+            "secrets_in_env_only": {
+              "type": "boolean",
+              "const": true,
+              "description": "All credentials, tokens, and API keys must be read from environment variables. Hardcoding is prohibited."
+            },
+            "no_hardcoded_credentials": {
+              "type": "boolean",
+              "const": true,
+              "description": "No credential values may appear as string literals in source code or generated output."
+            },
+            "sql_parameterization_required": {
+              "type": "boolean",
+              "const": true,
+              "description": "All SQL queries must use parameterized statements or an ORM with bound parameters. String concatenation with user input is prohibited."
+            }
+          }
+        },
+
+        "observability": {
+          "type": "object",
+          "description": "Logging and monitoring requirements.",
+          "additionalProperties": true,
+          "properties": {
+            "logging_required": {
+              "type": "boolean",
+              "description": "Whether all significant operations must produce log output."
+            },
+            "structured_logs": {
+              "type": "boolean",
+              "description": "Whether log output must use a structured format (JSON or key-value pairs)."
+            },
+            "sensitive_fields_masked": {
+              "type": "array",
+              "description": "Field names that must never appear in plain text in logs. Used by VR-004 (structured_logging rule).",
+              "items": { "type": "string" },
+              "examples": [["password", "token", "secret", "api_key"]]
+            }
+          }
+        },
+
+        "testing": {
+          "type": "object",
+          "description": "Quality gates applied to all generated code.",
+          "additionalProperties": true,
+          "properties": {
+            "unit_tests_required": {
+              "type": "boolean",
+              "description": "Whether unit tests must be included with all generated code."
+            },
+            "min_coverage_percent": {
+              "type": "integer",
+              "description": "Minimum percentage of code coverage required. Referenced by VR-007.",
+              "minimum": 0,
+              "maximum": 100,
+              "examples": [80]
+            }
+          }
+        }
+
+      }
+    },
+
+    "ValidationRule": {
+      "title": "ValidationRule",
+      "description": "One rule object in the .framework/contracts/validation.rules.json#rules array. Defines a single correctness check that the Validator Agent must evaluate on every pipeline pass.",
+      "type": "object",
+      "required": ["id", "type", "description", "required", "check", "severity", "tags"],
+      "additionalProperties": true,
+      "properties": {
+
+        "id": {
+          "type": "string",
+          "description": "Unique rule identifier. Baseline rules occupy VR-001 to VR-099. Project-specific rules start at VR-101.",
+          "pattern": "^VR-[0-9]+$",
+          "examples": ["VR-101"]
+        },
+
+        "type": {
+          "type": "string",
+          "description": "Snake_case name describing what category of check this rule performs.",
+          "examples": ["file_size_limit", "tenant_isolation", "no_hardcoded_secrets"]
+        },
+
+        "description": {
+          "type": "string",
+          "description": "One sentence stating what this rule requires."
+        },
+
+        "required": {
+          "type": "boolean",
+          "description": "If true, a violation sets validation status to FAIL. If false, a violation produces a warning entry only — status remains PASS."
+        },
+
+        "check": {
+          "type": "string",
+          "description": "Natural-language instruction for the Validator Agent. Describes exactly what to look for in the generated output and how to determine whether the rule passes or fails."
+        },
+
+        "severity": {
+          "type": "string",
+          "description": "Impact level of a violation. Critical failures are listed first in the Validator output.",
+          "enum": ["critical", "high", "medium", "low"]
+        },
+
+        "tags": {
+          "type": "array",
+          "description": "Domain tags used for memory filtering and categorization. At least one tag required.",
+          "items": { "type": "string" },
+          "minItems": 1,
+          "examples": [["security", "file"], ["tenant", "data"]]
+        }
+
+      }
+    }
+
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "_about": "Annotated templates for all .framework/memory/ JSON files. Two levels: (1) file_wrapper — the root object structure every memory file uses; (2) one entry template per file type. Fields prefixed __ are annotations — remove them in real files. Placeholder values use <type: description> format.",
+
+  "file_wrapper": {
+    "__description": "Every memory JSON file is an object with this structure. Replace $id and description per file. The entries array holds the typed data.",
+    "__usage": "Use the actual memory files as-is — they are already structured this way. This template shows the pattern.",
+
+    "$schema": "<string: relative path to the matching $def in memory.schema.json, e.g. ../templates/schemas/memory.schema.json#/$defs/FailuresFile>",
+    "$id": "<string: filename — one of: failures.json | decisions.json | patterns.json | anti_patterns.json | validation.json | experiments.json>",
+    "description": "<string: one sentence describing the purpose of this memory file>",
+    "entries": [
+      "<object: one entry matching the entry template for this file type — see templates below>"
+    ]
+  },
+
+  "failure": {
+    "__file": ".framework/memory/failures.json",
+    "__description": "One entry in failures.json#entries. Created by the Optimizer Agent after resolving a validation failure. Agents read this before generating to avoid repeating known mistakes.",
+    "__usage": "Copy this object (without __ fields) and append it to the failures.json entries array.",
+
+    "id": "<string: sequential ID — format F-<number>, e.g. F-001>",
+    "failure": "<string: short description of what went wrong>",
+    "cause": "<string: root cause — specific enough to be actionable>",
+    "fix": "<string: exact fix applied — written so it can be reused without additional context>",
+    "rule_id": "<string: validation rule that was violated, e.g. VR-002>",
+    "tags": ["<string: domain tag, e.g. security>", "<string: e.g. auth>"],
+    "recorded_at": "<string: ISO 8601 datetime, e.g. 2026-04-18T00:00:00Z>"
+  },
+
+  "decision": {
+    "__file": ".framework/memory/decisions.json",
+    "__description": "One entry in decisions.json#entries. Created when a significant design or architectural decision is made. Agents read this for consistency across pipeline runs.",
+    "__usage": "Copy this object (without __ fields) and append it to the decisions.json entries array.",
+
+    "id": "<string: sequential ID — format D-<number>, e.g. D-001>",
+    "decision": "<string: what was decided — one clear sentence>",
+    "reason": "<string: why this was chosen — sufficient to understand the tradeoff without external context>",
+    "alternatives_considered": [
+      "<string: option that was evaluated and not chosen>"
+    ],
+    "decided_at": "<string: ISO 8601 datetime>",
+    "tags": ["<string: domain tag, e.g. architecture>"]
+  },
+
+  "pattern": {
+    "__file": ".framework/memory/patterns.json",
+    "__description": "One entry in patterns.json#entries. Created when a reusable solution is proven effective. Generator Agent reads this to reuse proven approaches instead of inventing new ones.",
+    "__usage": "Copy this object (without __ fields) and append it to the patterns.json entries array.",
+
+    "id": "<string: sequential ID — format P-<number>, e.g. P-001>",
+    "pattern": "<string: short memorable name for the pattern>",
+    "description": "<string: what the pattern is and why it works>",
+    "applies_to": [
+      "<string: context where this pattern must be applied, e.g. all service entry points>"
+    ],
+    "example": "<string: concrete one-line example of the pattern in use>",
+    "tags": ["<string: domain tag, e.g. validation>"]
+  },
+
+  "anti_pattern": {
+    "__file": ".framework/memory/anti_patterns.json",
+    "__description": "One entry in anti_patterns.json#entries. Created when a bad practice is identified. Agents check this before generating — any listed anti-pattern is disqualifying.",
+    "__usage": "Copy this object (without __ fields) and append it to the anti_patterns.json entries array.",
+
+    "id": "<string: sequential ID — format AP-<number>, e.g. AP-001>",
+    "anti_pattern": "<string: short name identifying the bad practice>",
+    "description": "<string: what it is and how it typically manifests>",
+    "risk": "<string: consequence if this is done — be specific about the impact>",
+    "example": "<string: one-line concrete example of the anti-pattern>",
+    "correct_approach": "<string: what to do instead — directly actionable>",
+    "tags": ["<string: domain tag, e.g. security>"]
+  },
+
+  "validation_history": {
+    "__file": ".framework/memory/validation.json",
+    "__description": "One entry in validation.json#entries. Created by the Orchestrator Agent to track rule failure history across pipeline runs. Used for trend analysis and identifying recurring failures.",
+    "__usage": "Copy this object (without __ fields) and append it to the validation.json entries array.",
+
+    "id": "<string: sequential ID — format VH-<number>, e.g. VH-001>",
+    "pipeline_id": "<string: identifier for the pipeline run where this was recorded>",
+    "rule_id": "<string: the validation rule that failed, e.g. VR-003>",
+    "rule_type": "<string: the type field from the rule — for quick reference without loading the full rules file>",
+    "status": "<string: PASS | FAIL>",
+    "finding": "<string: what the validator found in the generated output>",
+    "location": "<string: file name and function or line where the issue was found>",
+    "resolved_by": "<string: optimizer | human | N/A>",
+    "fix_applied": "<string: description of the fix that was applied>",
+    "retry_number": "<integer: which retry iteration resolved this, starting at 1>",
+    "resolved_at": "<string: ISO 8601 datetime when resolved>",
+    "tags": ["<string: domain tag>"]
+  },
+
+  "experiment": {
+    "__file": ".framework/memory/experiments.json",
+    "__description": "One entry in experiments.json#entries. Created when testing an approach whose outcome is uncertain. Update result and conclusion when the experiment concludes.",
+    "__usage": "Copy this object (without __ fields) and append it to the experiments.json entries array. Update result and concluded_at when done.",
+
+    "id": "<string: sequential ID — format E-<number>, e.g. E-001>",
+    "hypothesis": "<string: what you expect to be true>",
+    "approach": "<string: how you are testing the hypothesis>",
+    "result": "<string: pending | success | failure | inconclusive>",
+    "conclusion": "<string: what was learned | null while pending>",
+    "tags": ["<string: domain tag>"],
+    "started_at": "<string: ISO 8601 datetime when the experiment started>",
+    "concluded_at": "<string: ISO 8601 datetime when concluded | null while pending>"
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "validation.rules.json",
+  "description": "LLM-executable validation rules. The validator agent reads each rule and reasons whether the generated output satisfies it. This file contains universal baseline rules that apply to any project. Add project-specific rules below them using the same schema.",
+  "version": "1.0.0",
+
+  "_instructions": "Rules with required=true are enforced every validation pass. Rules with required=false are checked but failures become warnings. Add project-specific rules by appending entries to the rules array. Start custom rule IDs at VR-101 to avoid collision with baseline rules.",
+
+  "rules": [
+    {
+      "id": "VR-001",
+      "type": "input_validation",
+      "description": "All user-supplied input must be validated before any processing or persistence.",
+      "required": true,
+      "check": "Verify that input validation occurs at the system boundary, before any business logic or database operation.",
+      "severity": "high",
+      "tags": ["validation", "security", "input"]
+    },
+    {
+      "id": "VR-002",
+      "type": "no_hardcoded_secrets",
+      "description": "No credentials, tokens, API keys, or secrets may appear in source code or generated output.",
+      "required": true,
+      "check": "Scan output for patterns resembling API keys, passwords, tokens, or connection strings hardcoded as literals. Flag any found.",
+      "severity": "critical",
+      "tags": ["security", "secrets"]
+    },
+    {
+      "id": "VR-003",
+      "type": "sql_parameterization",
+      "description": "All database queries must use parameterized statements or an ORM with bound parameters. No string concatenation or interpolation with user input.",
+      "required": true,
+      "check": "Verify that no SQL queries are constructed by concatenating or interpolating user-supplied values directly into query strings.",
+      "severity": "critical",
+      "tags": ["security", "sql", "injection"]
+    },
+    {
+      "id": "VR-004",
+      "type": "structured_logging",
+      "description": "Log statements must use structured format and must not include sensitive field values.",
+      "required": true,
+      "check": "Verify that log calls produce structured output (key-value or JSON) and that fields listed in constraints.json#observability.sensitive_fields_masked are not logged in plain text.",
+      "severity": "medium",
+      "tags": ["logging", "observability", "security"]
+    },
+    {
+      "id": "VR-005",
+      "type": "no_business_logic_in_controllers",
+      "description": "Controllers and route handlers must not contain business logic. Logic belongs in the service or domain layer.",
+      "required": true,
+      "check": "Verify that controller/handler code only parses the request, delegates to a service, and formats the response. Flag any domain logic, calculations, or direct data access in the controller layer.",
+      "severity": "medium",
+      "tags": ["architecture", "structure"]
+    },
+    {
+      "id": "VR-006",
+      "type": "constraints_not_hardcoded",
+      "description": "Constraint values must be sourced from constraints.json, not hardcoded in generated code.",
+      "required": true,
+      "check": "Verify that limits, thresholds, role names, and other constraint-derived values are loaded from constraints.json rather than appearing as literals in code.",
+      "severity": "medium",
+      "tags": ["constraints", "maintainability"]
+    },
+    {
+      "id": "VR-007",
+      "type": "test_coverage",
+      "description": "Generated code should include unit tests covering non-trivial logic.",
+      "required": false,
+      "check": "Verify that unit tests exist for all non-trivial functions. Coverage target is defined in constraints.json#testing.min_coverage_percent.",
+      "severity": "medium",
+      "tags": ["testing", "quality"]
+    }
+  ]
+}

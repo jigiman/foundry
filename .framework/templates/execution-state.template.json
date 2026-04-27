@@ -1,0 +1,44 @@
+{
+  "_about": "Annotated template for .framework/runtime/execution.state.json. Written and maintained by the Orchestrator Agent during pipeline runs. Fields prefixed __ are annotations — remove them from the real file.",
+  "__usage": "Copy this object (without __ fields) into execution.state.json. Reset to initial state at the start of every new pipeline run.",
+
+  "pipeline_id": "<string: unique identifier for this pipeline run — use feature name or a UUID, e.g. user-auth-v1>",
+
+  "status": "<string: idle | in_progress | complete | failed | halted>",
+  "__status_values": {
+    "idle": "No pipeline currently running. File is at rest.",
+    "in_progress": "Pipeline is actively executing.",
+    "complete": "Pipeline finished successfully — validator returned PASS.",
+    "failed": "Pipeline ended with an unresolvable error.",
+    "halted": "Pipeline stopped because max_retries was exceeded or an unresolvable constraint conflict was detected."
+  },
+
+  "current_step": "<string: idle | constraint_extraction | generation | validation | optimization | memory_update | complete>",
+  "__current_step_values": {
+    "idle": "No step running.",
+    "constraint_extraction": "Constraint Agent is processing the PRD.",
+    "generation": "Generator Agent is producing output.",
+    "validation": "Validator Agent is checking the output.",
+    "optimization": "Optimizer Agent is fixing failures.",
+    "memory_update": "Orchestrator is writing to memory files.",
+    "complete": "All steps finished."
+  },
+
+  "retry_count": "<integer: current number of generate→validate→optimize iterations — starts at 0, increments on each FAIL>",
+
+  "max_retries": "<integer: maximum allowed retry iterations before pipeline halts — recommended: 3>",
+
+  "last_validation_result": "<string: PASS | FAIL | null — null before first validation pass>",
+
+  "last_failure_reasons": [
+    "<string: failure description from the most recent validator output — empty array if last result was PASS>"
+  ],
+
+  "feature": "<string: name of the feature or task being generated in this run>",
+
+  "started_at": "<string: ISO 8601 datetime when this pipeline run started | null when idle>",
+
+  "updated_at": "<string: ISO 8601 datetime of the last state write — updated after every step>",
+
+  "completed_at": "<string: ISO 8601 datetime when the pipeline completed or was halted | null while in progress>"
+}

@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "execution-state.schema.json",
+  "title": "CDD Framework — Execution State Schema",
+  "description": "JSON Schema for .framework/runtime/execution.state.json. This file is written and maintained by the Orchestrator Agent. Reset at the start of each new pipeline run.",
+  "type": "object",
+  "required": [
+    "pipeline_id",
+    "status",
+    "current_step",
+    "retry_count",
+    "max_retries",
+    "last_validation_result",
+    "last_failure_reasons"
+  ],
+  "additionalProperties": false,
+  "properties": {
+
+    "pipeline_id": {
+      "type": ["string", "null"],
+      "description": "Unique identifier for this pipeline run. Set to null when idle. Use feature name or a UUID.",
+      "examples": ["user-auth-v1", "document-upload-v2"]
+    },
+
+    "status": {
+      "type": "string",
+      "description": "Current lifecycle state of the pipeline.",
+      "enum": ["idle", "in_progress", "complete", "failed", "halted"],
+      "$comment": "idle=no run active | in_progress=executing | complete=PASS achieved | failed=unresolvable error | halted=max_retries exceeded or constraint conflict"
+    },
+
+    "current_step": {
+      "type": ["string", "null"],
+      "description": "The pipeline step currently executing. Updated by the Orchestrator Agent after each step begins.",
+      "enum": [
+        "idle",
+        "constraint_extraction",
+        "generation",
+        "validation",
+        "optimization",
+        "memory_update",
+        "complete",
+        null
+      ],
+      "$comment": "constraint_extraction=Constraint Agent running | generation=Generator Agent running | validation=Validator Agent running | optimization=Optimizer Agent running | memory_update=writing to memory files"
+    },
+
+    "retry_count": {
+      "type": "integer",
+      "description": "Number of generate→validate→optimize iterations completed in the current run. Starts at 0. Increments each time the Optimizer Agent is invoked.",
+      "minimum": 0
+    },
+
+    "max_retries": {
+      "type": "integer",
+      "description": "Maximum number of retry iterations allowed before the Orchestrator halts the pipeline. Recommended value: 3.",
+      "minimum": 1,
+      "default": 3
+    },
+
+    "last_validation_result": {
+      "type": ["string", "null"],
+      "description": "Result returned by the most recent Validator Agent pass. Null before the first validation pass in a run.",
+      "enum": ["PASS", "FAIL", null]
+    },
+
+    "last_failure_reasons": {
+      "type": "array",
+      "description": "Failure descriptions from the most recent Validator Agent output. Empty array when last_validation_result is PASS or null.",
+      "items": { "type": "string" }
+    },
+
+    "feature": {
+      "type": ["string", "null"],
+      "description": "Name of the feature or task being generated in this pipeline run. Used for logging and memory tagging.",
+      "examples": ["user-authentication", "document-upload"]
+    },
+
+    "started_at": {
+      "type": ["string", "null"],
+      "description": "ISO 8601 datetime when the current pipeline run was initiated. Null when idle.",
+      "format": "date-time"
+    },
+
+    "updated_at": {
+      "type": ["string", "null"],
+      "description": "ISO 8601 datetime of the most recent write to this file. Updated by the Orchestrator Agent after every step.",
+      "format": "date-time"
+    },
+
+    "completed_at": {
+      "type": ["string", "null"],
+      "description": "ISO 8601 datetime when the pipeline reached a terminal state (complete, failed, or halted). Null while in progress.",
+      "format": "date-time"
+    }
+
+  }
+}

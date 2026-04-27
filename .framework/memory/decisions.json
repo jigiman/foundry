@@ -1,0 +1,6 @@
+{
+  "$schema": "../templates/schemas/memory.schema.json#/$defs/DecisionsFile",
+  "$id": "decisions.json",
+  "description": "Records significant architectural and design decisions with their rationale. Agents read this to maintain consistency across pipeline runs.",
+  "entries": []
+}

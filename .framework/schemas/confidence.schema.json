@@ -1,0 +1,41 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "confidence.schema.json",
+  "title": "ConfidenceRecord",
+  "description": "One line per change confidence assessment in confidence.jsonl",
+  "type": "object",
+  "required": ["change_id", "confidence_score", "factors", "recommendation"],
+  "properties": {
+    "change_id": { "type": "string", "pattern": "^CHG-\\d+$" },
+    "confidence_score": { "type": "integer", "minimum": 0, "maximum": 100 },
+    "factors": {
+      "type": "object",
+      "required": [
+        "auth_logic_touched",
+        "tenant_logic_touched",
+        "schema_changed",
+        "historically_fragile_module",
+        "tests_passed",
+        "coverage_delta",
+        "affected_file_count",
+        "autonomous_agent"
+      ],
+      "properties": {
+        "auth_logic_touched":         { "type": "boolean" },
+        "tenant_logic_touched":       { "type": "boolean" },
+        "schema_changed":             { "type": "boolean" },
+        "historically_fragile_module":{ "type": "boolean" },
+        "tests_passed":               { "type": "boolean" },
+        "coverage_delta":             { "type": "integer" },
+        "affected_file_count":        { "type": "integer", "minimum": 0 },
+        "autonomous_agent":           { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "recommendation": {
+      "type": "string",
+      "enum": ["Low risk — auto-approve", "Medium risk — monitor", "Human review required"]
+    }
+  },
+  "additionalProperties": false
+}

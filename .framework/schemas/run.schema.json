@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "run.schema.json",
+  "title": "RunRecord",
+  "description": "One line per agent execution run in runs.jsonl",
+  "type": "object",
+  "required": ["run_id", "timestamp", "agent", "trigger", "input_refs", "prompt_hash", "status", "duration_ms"],
+  "properties": {
+    "run_id":      { "type": "string", "pattern": "^RUN-\\d+$" },
+    "timestamp":   { "type": "string", "format": "date-time" },
+    "agent":       { "type": "string" },
+    "trigger":     { "type": "string" },
+    "input_refs":  { "type": "array", "items": { "type": "string" } },
+    "prompt_hash": { "type": "string" },
+    "status":      { "type": "string", "enum": ["success", "failure", "partial"] },
+    "duration_ms": { "type": "integer", "minimum": 0 }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,6 @@
+{
+  "$schema": "../templates/schemas/memory.schema.json#/$defs/AntiPatternsFile",
+  "$id": "anti_patterns.json",
+  "description": "Records known bad practices that agents must never implement. Any listed anti-pattern is disqualifying during code generation. Checked before every generation pass.",
+  "entries": []
+}

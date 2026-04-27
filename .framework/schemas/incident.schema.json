@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "incident.schema.json",
+  "title": "IncidentRecord",
+  "description": "One line per production incident in incidents.jsonl",
+  "type": "object",
+  "required": ["incident_id", "timestamp", "severity", "title", "linked_deployment", "suspected_changes"],
+  "properties": {
+    "incident_id":        { "type": "string", "pattern": "^INC-\\d+$" },
+    "timestamp":          { "type": "string", "format": "date-time" },
+    "severity":           { "type": "string", "enum": ["low", "medium", "high", "critical"] },
+    "title":              { "type": "string" },
+    "linked_deployment":  { "type": "string", "pattern": "^DEP-\\d+$" },
+    "suspected_changes":  { "type": "array", "items": { "type": "string", "pattern": "^CHG-\\d+$" } }
+  },
+  "additionalProperties": false
+}

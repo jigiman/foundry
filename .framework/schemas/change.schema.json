@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "change.schema.json",
+  "title": "ChangeRecord",
+  "description": "One line per meaningful code change in changes.jsonl",
+  "type": "object",
+  "required": ["change_id", "timestamp", "title", "reason", "source_requirement", "constraints", "run_id", "actor", "files", "change_type", "risk_score", "review_required"],
+  "properties": {
+    "change_id":          { "type": "string", "pattern": "^CHG-\\d+$" },
+    "timestamp":          { "type": "string", "format": "date-time" },
+    "title":              { "type": "string" },
+    "reason":             { "type": "string" },
+    "source_requirement": { "type": "string", "pattern": "^REQ-\\d+$" },
+    "constraints":        { "type": "array", "items": { "type": "string", "pattern": "^CON-\\d+$" } },
+    "run_id":             { "type": "string", "pattern": "^RUN-\\d+$" },
+    "actor": {
+      "type": "object",
+      "required": ["type", "name"],
+      "properties": {
+        "type": { "type": "string", "enum": ["agent", "human"] },
+        "name": { "type": "string" }
+      }
+    },
+    "files":          { "type": "array", "items": { "type": "string" } },
+    "change_type":    { "type": "array", "items": { "type": "string" } },
+    "risk_score":     { "type": "integer", "minimum": 0, "maximum": 100 },
+    "review_required":{ "type": "boolean" }
+  },
+  "additionalProperties": false
+}

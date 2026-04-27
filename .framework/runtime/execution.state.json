@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Tracks the current state of the orchestrator pipeline loop. Written by the Orchestrator Agent after each significant step.",
+  "pipeline_id": null,
+  "status": "idle",
+  "current_step": null,
+  "retry_count": 0,
+  "max_retries": 3,
+  "last_validation_result": null,
+  "last_failure_reasons": [],
+  "feature": null,
+  "started_at": null,
+  "updated_at": null,
+  "completed_at": null,
+  "notes": "Reset this file at the start of each new pipeline run by setting pipeline_id, feature, status: in_progress, retry_count: 0, started_at: <now>."
+}

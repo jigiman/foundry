@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "constraints.json",
+  "description": "Canonical system constraints. Single source of truth for all project invariants. All agents and generated code must satisfy these. Populate each section with project-specific values before starting a pipeline run.",
+  "version": "1.0.0",
+
+  "_instructions": "Replace all TODO values with project-specific ones. Add or remove top-level sections as your project requires. Do not hardcode these values anywhere else — reference this file.",
+
+  "access": {
+    "_note": "Define who can access what. Set authentication and authorization requirements.",
+    "authentication_required": "TODO: true | false",
+    "public_endpoints_allowed": "TODO: true | false",
+    "public_endpoint_whitelist": []
+  },
+
+  "data": {
+    "_note": "Define data shape and size rules for your domain.",
+    "input_validation": "TODO: strict | lenient",
+    "output_sanitization": "TODO: true | false"
+  },
+
+  "security": {
+    "_note": "Universal security baselines. Adjust for your stack.",
+    "secrets_in_env_only": true,
+    "no_hardcoded_credentials": true,
+    "sql_parameterization_required": true
+  },
+
+  "observability": {
+    "_note": "Define logging and monitoring requirements.",
+    "logging_required": true,
+    "structured_logs": true,
+    "sensitive_fields_masked": ["TODO: list fields that must never appear in logs"]
+  },
+
+  "testing": {
+    "_note": "Define quality gates for generated code.",
+    "unit_tests_required": true,
+    "min_coverage_percent": "TODO: e.g. 80"
+  }
+}

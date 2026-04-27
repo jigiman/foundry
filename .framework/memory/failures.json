@@ -1,0 +1,6 @@
+{
+  "$schema": "../templates/schemas/memory.schema.json#/$defs/FailuresFile",
+  "$id": "failures.json",
+  "description": "Records every validation failure resolved by the Optimizer Agent. Agents read this before generating to avoid repeating known mistakes. Append-only — never delete entries.",
+  "entries": []
+}

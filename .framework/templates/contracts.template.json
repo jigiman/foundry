@@ -1,0 +1,64 @@
+{
+  "_about": "Annotated templates for .framework/contracts/ files. Fields prefixed __ are annotations — remove them when populating real files. Placeholder values use <type: description> format.",
+
+  "constraints_json": {
+    "__description": "Full structure for .framework/contracts/constraints.json. Replace all placeholders. Add or remove top-level sections as your project requires.",
+    "__usage": "Copy the contents of this object (without __description and __usage) into .framework/contracts/constraints.json.",
+
+    "version": "<string: semver, e.g. 1.0.0>",
+
+    "access": {
+      "__description": "Authentication and authorization requirements. Define who can access what.",
+      "authentication_required": "<boolean: true if all non-whitelisted endpoints require auth>",
+      "public_endpoints_allowed": "<boolean: true if any endpoints skip auth entirely>",
+      "public_endpoint_whitelist": [
+        "<string: endpoint path exempt from auth, e.g. /health>"
+      ]
+    },
+
+    "data": {
+      "__description": "Data shape, size, and type constraints. Add domain-specific keys as needed.",
+      "input_validation": "<string: strict | lenient>",
+      "output_sanitization": "<boolean>"
+    },
+
+    "security": {
+      "__description": "Universal security baselines. These defaults must not be weakened.",
+      "secrets_in_env_only": true,
+      "no_hardcoded_credentials": true,
+      "sql_parameterization_required": true
+    },
+
+    "observability": {
+      "__description": "Logging and monitoring requirements.",
+      "logging_required": "<boolean>",
+      "structured_logs": "<boolean: true if logs must be JSON or key-value format>",
+      "sensitive_fields_masked": [
+        "<string: field name that must never appear in plain-text logs, e.g. password>",
+        "<string: e.g. token>"
+      ]
+    },
+
+    "testing": {
+      "__description": "Quality gates applied to generated code.",
+      "unit_tests_required": "<boolean>",
+      "min_coverage_percent": "<integer: minimum code coverage threshold, e.g. 80>"
+    }
+  },
+
+  "validation_rule_entry": {
+    "__description": "Structure for one rule object inside .framework/contracts/validation.rules.json#rules array.",
+    "__usage": "Copy this object (without __description and __usage) and append it to the rules array. Project-specific rule IDs start at VR-101 to avoid collision with baseline rules VR-001–VR-099.",
+
+    "id": "<string: unique rule ID, e.g. VR-101>",
+    "type": "<string: snake_case rule name, e.g. file_size_limit>",
+    "description": "<string: one sentence — what this rule requires>",
+    "required": "<boolean: true = FAIL on violation | false = WARN on violation>",
+    "check": "<string: instruction for the validator agent — what to look for and how to determine pass or fail>",
+    "severity": "<string: critical | high | medium | low>",
+    "tags": [
+      "<string: domain tag, e.g. security>",
+      "<string: e.g. file>"
+    ]
+  }
+}

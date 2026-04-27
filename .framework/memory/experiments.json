@@ -1,0 +1,6 @@
+{
+  "$schema": "../templates/schemas/memory.schema.json#/$defs/ExperimentsFile",
+  "$id": "experiments.json",
+  "description": "Tracks experiments testing approaches with uncertain outcomes. Update result and concluded_at when an experiment concludes. Findings inform future pattern and decision entries.",
+  "entries": []
+}

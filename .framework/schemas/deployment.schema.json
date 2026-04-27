@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "deployment.schema.json",
+  "title": "DeploymentRecord",
+  "description": "One line per deployment event in deployments.jsonl",
+  "type": "object",
+  "required": ["deployment_id", "timestamp", "changes", "environment", "strategy", "status"],
+  "properties": {
+    "deployment_id": { "type": "string", "pattern": "^DEP-\\d+$" },
+    "timestamp":     { "type": "string", "format": "date-time" },
+    "changes":       { "type": "array", "items": { "type": "string", "pattern": "^CHG-\\d+$" } },
+    "environment":   { "type": "string", "enum": ["dev", "staging", "prod"] },
+    "strategy":      { "type": "string", "enum": ["rolling", "canary", "blue-green", "direct"] },
+    "status":        { "type": "string", "enum": ["success", "failure", "partial", "rolled-back"] }
+  },
+  "additionalProperties": false
+}

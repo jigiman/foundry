@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "rollback.schema.json",
+  "title": "RollbackRecord",
+  "description": "One line per rollback advisory event in rollback.jsonl",
+  "type": "object",
+  "required": ["rollback_id", "timestamp", "target_change", "safe", "reason", "recommended_action"],
+  "properties": {
+    "rollback_id":         { "type": "string", "pattern": "^RBK-\\d+$" },
+    "timestamp":           { "type": "string", "format": "date-time" },
+    "target_change":       { "type": "string", "pattern": "^CHG-\\d+$" },
+    "safe":                { "type": "boolean" },
+    "reason":              { "type": "string" },
+    "recommended_action": {
+      "type": "string",
+      "enum": [
+        "Safe rollback",
+        "Partial rollback",
+        "Forward fix preferred",
+        "Feature flag disable recommended"
+      ]
+    },
+    "dependent_changes":   { "type": "array", "items": { "type": "string", "pattern": "^CHG-\\d+$" } },
+    "db_migration_involved": { "type": "boolean" },
+    "data_mutation_risk":  { "type": "boolean" }
+  },
+  "additionalProperties": false
+}

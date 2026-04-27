@@ -1,0 +1,6 @@
+{
+  "$schema": "../templates/schemas/memory.schema.json#/$defs/ValidationHistoryFile",
+  "$id": "validation.json",
+  "description": "Tracks validation rule failures across all pipeline runs. Populated automatically by the Orchestrator Agent. Used for trend analysis and identifying recurring failure patterns.",
+  "entries": []
+}

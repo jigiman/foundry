@@ -1,0 +1,401 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "memory.schema.json",
+  "title": "CDD Framework — Memory Entry Schemas",
+  "description": "JSON Schema definitions for all entry types in .framework/memory/ JSON files. Each $def corresponds to one entry type in its respective file. Use these to validate entries before appending them.",
+
+  "$defs": {
+
+    "FailureEntry": {
+      "title": "FailureEntry",
+      "description": "One entry in memory/failures.json. Records a validation failure, its root cause, and the fix that resolved it. Created by the Optimizer Agent.",
+      "type": "object",
+      "required": ["id", "failure", "cause", "fix", "rule_id", "tags", "recorded_at"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Sequential unique identifier. Format: F-<number>.",
+          "pattern": "^F-[0-9]+$",
+          "examples": ["F-001"]
+        },
+        "failure": {
+          "type": "string",
+          "description": "Short description of what went wrong."
+        },
+        "cause": {
+          "type": "string",
+          "description": "Root cause of the failure — specific enough to be actionable."
+        },
+        "fix": {
+          "type": "string",
+          "description": "Exact fix that resolved the failure. Written so it can be reused without additional context."
+        },
+        "rule_id": {
+          "type": "string",
+          "description": "The validation rule ID this failure violated.",
+          "pattern": "^VR-[0-9]+$",
+          "examples": ["VR-002"]
+        },
+        "tags": {
+          "type": "array",
+          "description": "Domain tags for memory retrieval filtering. At least one required.",
+          "items": { "type": "string" },
+          "minItems": 1
+        },
+        "recorded_at": {
+          "type": "string",
+          "description": "ISO 8601 datetime when this entry was recorded.",
+          "format": "date-time"
+        }
+      }
+    },
+
+    "DecisionEntry": {
+      "title": "DecisionEntry",
+      "description": "One entry in memory/decisions.json. Records a significant design or architectural decision with its rationale. Agents read this to maintain consistency across pipeline runs.",
+      "type": "object",
+      "required": ["id", "decision", "reason", "decided_at", "tags"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Sequential unique identifier. Format: D-<number>.",
+          "pattern": "^D-[0-9]+$",
+          "examples": ["D-001"]
+        },
+        "decision": {
+          "type": "string",
+          "description": "What was decided — one clear sentence."
+        },
+        "reason": {
+          "type": "string",
+          "description": "Why this option was chosen. Must be sufficient to understand the tradeoff without external context."
+        },
+        "alternatives_considered": {
+          "type": "array",
+          "description": "Other options that were evaluated and not chosen.",
+          "items": { "type": "string" }
+        },
+        "decided_at": {
+          "type": "string",
+          "description": "ISO 8601 datetime when the decision was made.",
+          "format": "date-time"
+        },
+        "tags": {
+          "type": "array",
+          "description": "Domain tags for memory retrieval filtering. At least one required.",
+          "items": { "type": "string" },
+          "minItems": 1
+        }
+      }
+    },
+
+    "PatternEntry": {
+      "title": "PatternEntry",
+      "description": "One entry in memory/patterns.json. Records a proven, reusable solution pattern. Generator Agent reads this to reuse proven approaches instead of reinventing them.",
+      "type": "object",
+      "required": ["id", "pattern", "description", "applies_to", "tags"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Sequential unique identifier. Format: P-<number>.",
+          "pattern": "^P-[0-9]+$",
+          "examples": ["P-001"]
+        },
+        "pattern": {
+          "type": "string",
+          "description": "Short, memorable name for the pattern."
+        },
+        "description": {
+          "type": "string",
+          "description": "What the pattern is and why it works."
+        },
+        "applies_to": {
+          "type": "array",
+          "description": "Contexts where this pattern should be applied. At least one required.",
+          "items": { "type": "string" },
+          "minItems": 1
+        },
+        "example": {
+          "type": "string",
+          "description": "Concrete one-line example of the pattern in use."
+        },
+        "tags": {
+          "type": "array",
+          "description": "Domain tags for memory retrieval filtering. At least one required.",
+          "items": { "type": "string" },
+          "minItems": 1
+        }
+      }
+    },
+
+    "AntiPatternEntry": {
+      "title": "AntiPatternEntry",
+      "description": "One entry in memory/anti_patterns.json. Records a known bad practice that agents must never implement. Checked before every generation pass.",
+      "type": "object",
+      "required": ["id", "anti_pattern", "description", "risk", "correct_approach", "tags"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Sequential unique identifier. Format: AP-<number>.",
+          "pattern": "^AP-[0-9]+$",
+          "examples": ["AP-001"]
+        },
+        "anti_pattern": {
+          "type": "string",
+          "description": "Short name identifying the bad practice."
+        },
+        "description": {
+          "type": "string",
+          "description": "What the anti-pattern is and how it typically manifests in code."
+        },
+        "risk": {
+          "type": "string",
+          "description": "The consequence or danger if this anti-pattern is used. Be specific about impact."
+        },
+        "example": {
+          "type": "string",
+          "description": "One-line concrete example of the anti-pattern."
+        },
+        "correct_approach": {
+          "type": "string",
+          "description": "What to do instead — directly actionable."
+        },
+        "tags": {
+          "type": "array",
+          "description": "Domain tags for memory retrieval filtering. At least one required.",
+          "items": { "type": "string" },
+          "minItems": 1
+        }
+      }
+    },
+
+    "ValidationHistoryEntry": {
+      "title": "ValidationHistoryEntry",
+      "description": "One entry in memory/validation.json. Tracks a rule failure across pipeline runs. Created by the Orchestrator Agent. Used for trend analysis and identifying recurring failures.",
+      "type": "object",
+      "required": ["id", "pipeline_id", "rule_id", "rule_type", "status", "tags"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Sequential unique identifier. Format: VH-<number>.",
+          "pattern": "^VH-[0-9]+$",
+          "examples": ["VH-001"]
+        },
+        "pipeline_id": {
+          "type": "string",
+          "description": "Identifier of the pipeline run where this failure occurred."
+        },
+        "rule_id": {
+          "type": "string",
+          "description": "The validation rule that failed.",
+          "pattern": "^VR-[0-9]+$"
+        },
+        "rule_type": {
+          "type": "string",
+          "description": "The type field from the validation rule — for quick reference without loading the full rules file."
+        },
+        "status": {
+          "type": "string",
+          "description": "Whether the rule passed or failed in this pipeline run.",
+          "enum": ["PASS", "FAIL"]
+        },
+        "finding": {
+          "type": "string",
+          "description": "What the Validator Agent found in the generated output."
+        },
+        "location": {
+          "type": "string",
+          "description": "File name and function or line description where the issue was found."
+        },
+        "resolved_by": {
+          "type": "string",
+          "description": "Who or what resolved this failure.",
+          "enum": ["optimizer", "human", "N/A"]
+        },
+        "fix_applied": {
+          "type": "string",
+          "description": "Description of the fix that was applied to resolve the failure."
+        },
+        "retry_number": {
+          "type": "integer",
+          "description": "Which retry iteration resolved this failure. Starts at 1.",
+          "minimum": 0
+        },
+        "resolved_at": {
+          "type": "string",
+          "description": "ISO 8601 datetime when the failure was resolved.",
+          "format": "date-time"
+        },
+        "tags": {
+          "type": "array",
+          "description": "Domain tags for memory retrieval filtering. At least one required.",
+          "items": { "type": "string" },
+          "minItems": 1
+        }
+      }
+    },
+
+    "ExperimentEntry": {
+      "title": "ExperimentEntry",
+      "description": "One entry in memory/experiments.json. Tracks an experiment testing an approach with an uncertain outcome. Update result and concluded_at when the experiment concludes.",
+      "type": "object",
+      "required": ["id", "hypothesis", "approach", "result", "tags", "started_at"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Sequential unique identifier. Format: E-<number>.",
+          "pattern": "^E-[0-9]+$",
+          "examples": ["E-001"]
+        },
+        "hypothesis": {
+          "type": "string",
+          "description": "What you expect to be true."
+        },
+        "approach": {
+          "type": "string",
+          "description": "How you are testing the hypothesis."
+        },
+        "result": {
+          "type": "string",
+          "description": "Current outcome of the experiment.",
+          "enum": ["pending", "success", "failure", "inconclusive"]
+        },
+        "conclusion": {
+          "type": ["string", "null"],
+          "description": "What was learned from this experiment. Null while result is pending."
+        },
+        "tags": {
+          "type": "array",
+          "description": "Domain tags for memory retrieval filtering. At least one required.",
+          "items": { "type": "string" },
+          "minItems": 1
+        },
+        "started_at": {
+          "type": "string",
+          "description": "ISO 8601 datetime when the experiment started.",
+          "format": "date-time"
+        },
+        "concluded_at": {
+          "type": ["string", "null"],
+          "description": "ISO 8601 datetime when the experiment concluded. Null while still pending.",
+          "format": "date-time"
+        }
+      }
+    },
+
+    "FailuresFile": {
+      "title": "failures.json",
+      "description": "Root schema for .framework/memory/failures.json. An object wrapper that carries $schema, description, and an entries array of FailureEntry objects.",
+      "type": "object",
+      "required": ["$schema", "$id", "description", "entries"],
+      "additionalProperties": false,
+      "properties": {
+        "$schema": { "type": "string" },
+        "$id": { "type": "string", "const": "failures.json" },
+        "description": { "type": "string" },
+        "entries": {
+          "type": "array",
+          "description": "All recorded failure entries. Append-only — never delete entries.",
+          "items": { "$ref": "#/$defs/FailureEntry" }
+        }
+      }
+    },
+
+    "DecisionsFile": {
+      "title": "decisions.json",
+      "description": "Root schema for .framework/memory/decisions.json.",
+      "type": "object",
+      "required": ["$schema", "$id", "description", "entries"],
+      "additionalProperties": false,
+      "properties": {
+        "$schema": { "type": "string" },
+        "$id": { "type": "string", "const": "decisions.json" },
+        "description": { "type": "string" },
+        "entries": {
+          "type": "array",
+          "description": "All recorded decision entries.",
+          "items": { "$ref": "#/$defs/DecisionEntry" }
+        }
+      }
+    },
+
+    "PatternsFile": {
+      "title": "patterns.json",
+      "description": "Root schema for .framework/memory/patterns.json.",
+      "type": "object",
+      "required": ["$schema", "$id", "description", "entries"],
+      "additionalProperties": false,
+      "properties": {
+        "$schema": { "type": "string" },
+        "$id": { "type": "string", "const": "patterns.json" },
+        "description": { "type": "string" },
+        "entries": {
+          "type": "array",
+          "description": "All recorded pattern entries.",
+          "items": { "$ref": "#/$defs/PatternEntry" }
+        }
+      }
+    },
+
+    "AntiPatternsFile": {
+      "title": "anti_patterns.json",
+      "description": "Root schema for .framework/memory/anti_patterns.json.",
+      "type": "object",
+      "required": ["$schema", "$id", "description", "entries"],
+      "additionalProperties": false,
+      "properties": {
+        "$schema": { "type": "string" },
+        "$id": { "type": "string", "const": "anti_patterns.json" },
+        "description": { "type": "string" },
+        "entries": {
+          "type": "array",
+          "description": "All recorded anti-pattern entries.",
+          "items": { "$ref": "#/$defs/AntiPatternEntry" }
+        }
+      }
+    },
+
+    "ValidationHistoryFile": {
+      "title": "validation.json",
+      "description": "Root schema for .framework/memory/validation.json.",
+      "type": "object",
+      "required": ["$schema", "$id", "description", "entries"],
+      "additionalProperties": false,
+      "properties": {
+        "$schema": { "type": "string" },
+        "$id": { "type": "string", "const": "validation.json" },
+        "description": { "type": "string" },
+        "entries": {
+          "type": "array",
+          "description": "All recorded validation history entries. Populated automatically by the Orchestrator Agent.",
+          "items": { "$ref": "#/$defs/ValidationHistoryEntry" }
+        }
+      }
+    },
+
+    "ExperimentsFile": {
+      "title": "experiments.json",
+      "description": "Root schema for .framework/memory/experiments.json.",
+      "type": "object",
+      "required": ["$schema", "$id", "description", "entries"],
+      "additionalProperties": false,
+      "properties": {
+        "$schema": { "type": "string" },
+        "$id": { "type": "string", "const": "experiments.json" },
+        "description": { "type": "string" },
+        "entries": {
+          "type": "array",
+          "description": "All recorded experiment entries.",
+          "items": { "$ref": "#/$defs/ExperimentEntry" }
+        }
+      }
+    }
+
+  }
+}
