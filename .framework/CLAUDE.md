@@ -77,3 +77,4 @@
 | `memory/*.json` | Agents read and write |
 | `memory/wiki.md` | Agents read; distillation writes |
 | `runtime/execution.state.json` | Orchestrator reads and writes |
+| `specs/<pipeline_id>/` | Created at repo root by Orchestrator — PRD and spec artifacts |

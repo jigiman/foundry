@@ -56,7 +56,7 @@ STEP 0: PRD Ingestion + State Initialization
       - feature: short human-readable feature name
       - Any explicit constraints, scope limits, or acceptance criteria (carry forward to STEP 1)
   → Derive a directory name from the pipeline_id slug (lowercase, hyphens, no spaces)
-  → Create directory: specs/<pipeline_id>/
+  → Create directory: specs/<pipeline_id>/ at the repo root (never inside .framework/, .github/, or any other subdirectory)
   → Normalize the user's input into specs/<pipeline_id>/prd.md using
     .framework/templates/prd.template.md as the canonical structure:
       - Map all content from the user's input into the matching template sections
